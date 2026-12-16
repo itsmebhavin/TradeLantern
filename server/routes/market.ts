@@ -5,10 +5,11 @@ import { newId } from '../crypto';
 import { requireAdmin, type AppEnv } from '../auth';
 import { dedupeNews, ensureAsset, fetchProfile, getQuotes, marketNews, search, symbolInsiders, symbolNews, yahoo } from '../market';
 import { subscribe, userQuoteKeys } from '../live';
+import { calendar, upcoming } from '../calendar';
 import { assetFromRow, compute, safeJson } from '../portfolio';
 import { addDays, isIsoDate, newestFirst, todayIn } from '../../shared/engine/dates';
 import { scheduleSync, syncPrices } from '../prices';
-import type { AssetEvent, InsiderTransaction } from '../../shared/market';
+import type { InsiderTransaction } from '../../shared/market';
 import { bad, jsonBody } from './util';
 
 function keysParam(v: string | undefined): string[] {
@@ -242,14 +243,12 @@ export const marketRoutes = new Hono<AppEnv>()
     });
     return c.json({ items: items.slice(0, 300), summary, errors: results.filter((r) => r.error).map((r) => ({ symbol: r.symbol, error: r.error })) });
   })
-  .get('/events', async (c) => {
-    const u = c.get('user');
-    const symbols = portfolioSymbols(u, 25);
-    const today = todayIn(u.settings.timeZone);
-    const profiles = await Promise.all(symbols.map((s) => fetchProfile('YAHOO', s).catch(() => null)));
-    const events: AssetEvent[] = profiles.flatMap((p) => p?.events ?? []).filter((e) => e.date >= addDays(today, -3));
-    events.sort((a, b) => (a.date < b.date ? -1 : 1));
-    return c.json(events);
+  .get('/events', async (c) => c.json(await upcoming(c.get('user'))))
+  .get('/calendar', async (c) => {
+    const from = c.req.query('from');
+    const to = c.req.query('to');
+    if (!isIsoDate(from) || !isIsoDate(to)) return bad(c, 'Two dates are needed');
+    return c.json(await calendar(c.get('user'), from!, to!));
   })
   .get('/watchlist', async (c) => {
     const u = c.get('user');

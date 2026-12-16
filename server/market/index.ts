@@ -7,7 +7,7 @@ import * as yahoo from './yahoo';
 import * as finnhub from './finnhub';
 import * as cnbc from './cnbc';
 import { pool } from './http';
-import { applyTrade, mergeQuote, type AssetProfileData, type InsiderTransaction, type NewsItem, type Quote, type SearchResult } from '../../shared/market';
+import { applyTrade, mergeQuote, type AssetEvent, type AssetProfileData, type InsiderTransaction, type NewsItem, type Quote, type SearchResult } from '../../shared/market';
 
 export { yahoo, finnhub, cnbc };
 
@@ -159,8 +159,24 @@ export async function fetchProfile(dataSource: string, symbol: string): Promise<
     // quoteSummary can be blocked; fall back to what the chart endpoint tells us.
     p = await yahoo.basicProfile(symbol).catch(() => null);
   }
-  if (p) cacheSet(cacheKey, p, 12 * 3_600_000);
+  if (p) cacheSet(cacheKey, p, (p.limited ? 1 : 12) * 3_600_000);
   return p;
+}
+
+/** Next earnings and ex-dividend dates from CNBC, for when Yahoo has none. Tickers it does not know, or all when it fails, are left out. */
+export async function fetchCnbcEvents(symbols: string[]): Promise<Map<string, AssetEvent[]>> {
+  const out = new Map<string, AssetEvent[]>();
+  const need: string[] = [];
+  for (const s of symbols.filter((s) => cnbc.cnbcCovers('YAHOO', s))) {
+    const hit = cacheGet<AssetEvent[]>(`cnbc-events:${s}`);
+    if (hit) out.set(s, hit);
+    else need.push(s);
+  }
+  for (const [s, events] of await cnbc.events(need).catch(() => new Map<string, AssetEvent[]>())) {
+    cacheSet(`cnbc-events:${s}`, events, 12 * 3_600_000);
+    out.set(s, events);
+  }
+  return out;
 }
 
 /** Makes sure an asset row exists; fills it from Yahoo when it can. Never throws. */

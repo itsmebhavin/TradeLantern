@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseQuotes } from '../server/market/cnbc';
+import { parseEvents, parseQuotes } from '../server/market/cnbc';
 
 const reply = (...q: object[]) => ({ FormattedQuoteResult: { FormattedQuote: q } });
 const voo = { symbol: 'VOO', name: 'Vanguard S&P 500 ETF', last: '633.02', last_time: '2026-12-15', change: '-8.00', currencyCode: 'USD', yrhiprice: '718.47', yrloprice: '578.46' };
@@ -19,5 +19,25 @@ describe('CNBC quotes', () => {
   it('skips unknown tickers and prices that are not in dollars', () => {
     expect(parseQuotes(reply({ symbol: 'ZZZZQ', code: 1 }, { ...voo, currencyCode: 'CAD' })).size).toBe(0);
     expect(parseQuotes(null).size).toBe(0);
+  });
+});
+
+describe('CNBC dates', () => {
+  it('reads the next earnings date, whether it is an estimate, and the ex-dividend date', () => {
+    const found = parseEvents(
+      reply(
+        { symbol: 'AAPL', EventData: { next_earnings_date: '01/27/2027(est)', div_ex_date: '11/12/2026' } },
+        { symbol: 'WMT', EventData: { next_earnings_date: '02/18/2027' } },
+        { symbol: 'VXX', EventData: { is_halted: 'N' } },
+        { symbol: 'ZZZZQ', code: 1 }
+      )
+    );
+    expect(found.get('AAPL')).toMatchObject([
+      { kind: 'EARNINGS', date: '2027-01-27', estimated: true },
+      { kind: 'EX_DIVIDEND', date: '2026-11-12', estimated: false }
+    ]);
+    expect(found.get('WMT')).toMatchObject([{ kind: 'EARNINGS', date: '2027-02-18', estimated: false }]);
+    expect(found.get('VXX')).toEqual([]);
+    expect(found.has('ZZZZQ')).toBe(false);
   });
 });

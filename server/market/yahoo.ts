@@ -248,6 +248,19 @@ export function isUsEquityCategory(category: string): boolean {
   return /^(large|mid|small|technology|health|financial|communications|consumer|industrials|natural resources|real estate|utilities|equity energy|equity precious|derivative income|options trading)/i.test(category);
 }
 
+/** Yahoo gives two earnings dates, the first and last possible day, until the company confirms one. */
+export function calendarEvents(symbol: string, ce: any): AssetEvent[] {
+  const events: AssetEvent[] = [];
+  const add = (kind: AssetEvent['kind'], date: string, more: Partial<AssetEvent> = {}) => events.push({ symbol, dataSource: 'YAHOO', kind, date, detail: null, ...more });
+  const days = [...new Set<string>((ce.earnings?.earningsDate ?? []).map(num).filter(Boolean).map(tsToDate))].sort();
+  if (days.length) add('EARNINGS', days[0], { endDate: days.length > 1 ? days[days.length - 1] : null, estimated: days.length > 1 || ce.earnings.isEarningsDateEstimate === true });
+  const exDividend = num(ce.exDividendDate);
+  if (exDividend) add('EX_DIVIDEND', tsToDate(exDividend));
+  const paid = num(ce.dividendDate);
+  if (paid) add('DIVIDEND_PAY', tsToDate(paid));
+  return events;
+}
+
 export async function profile(symbol: string): Promise<AssetProfileData> {
   const r = await quoteSummary(symbol, [
     'price',
@@ -281,16 +294,6 @@ export async function profile(symbol: string): Promise<AssetProfileData> {
   if (!countries.length && (qt === 'ETF' || qt === 'MUTUALFUND') && usListed && category && isUsEquityCategory(category)) {
     countries.push({ name: 'United States', weight: 1 });
   }
-  const events: AssetEvent[] = [];
-  const ce = r.calendarEvents ?? {};
-  for (const e of ce.earnings?.earningsDate ?? []) {
-    const t = num(e);
-    if (t) events.push({ symbol, dataSource: 'YAHOO', kind: 'EARNINGS', date: tsToDate(t), detail: null });
-  }
-  const exd = num(ce.exDividendDate);
-  if (exd) events.push({ symbol, dataSource: 'YAHOO', kind: 'EX_DIVIDEND', date: tsToDate(exd), detail: null });
-  const pay = num(ce.dividendDate);
-  if (pay) events.push({ symbol, dataSource: 'YAHOO', kind: 'DIVIDEND_PAY', date: tsToDate(pay), detail: null });
   const sd = r.summaryDetail ?? {};
   const fees = r.fundProfile?.feesExpensesInvestment ?? {};
   return {
@@ -316,7 +319,7 @@ export async function profile(symbol: string): Promise<AssetProfileData> {
     pe: num(sd.trailingPE),
     beta: num(sd.beta) ?? num(r.defaultKeyStatistics?.beta3Year),
     expenseRatio: num(fees.annualReportExpenseRatio) ?? num(r.defaultKeyStatistics?.annualReportExpenseRatio),
-    events
+    events: calendarEvents(symbol, r.calendarEvents ?? {})
   };
 }
 
@@ -343,7 +346,8 @@ export async function basicProfile(symbol: string): Promise<AssetProfileData> {
     pe: null,
     beta: null,
     expenseRatio: null,
-    events: []
+    events: [],
+    limited: true
   };
 }
 

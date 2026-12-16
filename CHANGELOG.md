@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
 action from you, the second for new features, the third for fixes.
 
+## 1.1.0
+
+- New Calendar page: earnings, dividends and splits for what you hold and watch, with the dividends you may get over the next year.
+- Coming up on Overview now covers every holding and watchlist symbol, not only the first 25, and shows an unconfirmed earnings date once.
+
 ## 1.0.0
 
 First public release.

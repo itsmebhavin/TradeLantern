@@ -234,7 +234,8 @@ function quoteSummary(sym) {
       marketCap: { raw: 1e12 }
     },
     calendarEvents: {
-      earnings: { earningsDate: [{ raw: Math.floor((Date.now() + 18 * DAY) / 1000) }] },
+      // Unconfirmed dates come as the first and last possible day. Funds have none.
+      earnings: { earningsDate: u.type !== 'EQUITY' ? [] : (sym === 'NVDA' ? [18, 22] : [18]).map((d) => ({ raw: Math.floor((Date.now() + d * DAY) / 1000) })) },
       exDividendDate: u.div ? { raw: Math.floor((Date.now() + 9 * DAY) / 1000) } : {},
       dividendDate: u.div ? { raw: Math.floor((Date.now() + 23 * DAY) / 1000) } : {}
     }
