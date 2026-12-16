@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"tsx watch server/index.ts\" \"vite\"",
     "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/build-server.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "start": "node dist/server.js",
     "reset-password": "node dist/reset-password.js",
     "test": "vitest run",

@@ -29,11 +29,13 @@ server/market/     Yahoo, Finnhub and CNBC clients behind one cached front door
 server/live.ts     live quotes: one shared poller plus Finnhub's trade stream, sent to browsers as server-sent events
 src/               React UI; charts are hand-drawn SVG (src/charts), no chart or UI library
 tests/             engine, importer, market data and backup tests
-scripts/           mock market API, server bundler
+scripts/           mock market API, server bundler, web page builder
+site/              the project's web page
 ```
 
 ## Pull requests
 
+- Every change to `main` goes through a pull request, and its CI check must pass.
 - `npm test` and `npm run build` must pass.
 - A change to a calculation or an importer needs a test with numbers that can be checked by hand.
 - Keep the calculation engine (`shared/engine`) free of database, network and clock access.
@@ -41,11 +43,16 @@ scripts/           mock market API, server bundler
 
 ## Releasing
 
-1. Add a `## 1.2.0` section to [CHANGELOG.md](CHANGELOG.md), written for people who use the app, and commit it.
-2. Run `npm version 1.2.0`. It updates `package.json`, commits and tags `v1.2.0`.
-3. Run `git push --follow-tags`.
+1. Add a `## 1.2.0` section to [CHANGELOG.md](CHANGELOG.md), written for people who use the app.
+2. Run `npm version 1.2.0 --no-git-tag-version` to update `package.json`. Commit both and merge them through a pull request.
+3. Tag the merged commit: `git switch main && git pull && git tag v1.2.0 && git push origin v1.2.0`.
 
 GitHub then tests that version, publishes the Docker image to `ghcr.io` and creates the release with those notes.
+
+## The web page
+
+`site/index.html` is the page at https://itsmebhavin.github.io/TradeLantern/. `npm run build:site` puts it together in
+`dist/site` with the screenshots from `docs/images`. Merging a change to `main` publishes it.
 
 ## Adding a broker's report
 
