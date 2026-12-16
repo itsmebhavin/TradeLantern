@@ -53,6 +53,13 @@ left out of totals, such as an IRA you excluded, don't appear unless you choose 
 
 **Watchlist.** Live prices for anything you want to follow.
 
+**Calendar.** Earnings, ex-dividend dates, dividend payments and splits for what you hold and watch, from a year back to a year ahead.
+Click a day to see only its events. For coming dividends it shows what you may get, from your shares today and the last comparable payout,
+before tax. Dashed events are estimates: dividends repeat last year's pattern, and earnings dates can move until the company confirms
+them. Only the next earnings date of each company is known, so past and later ones are missing.
+Dates come from Yahoo, or from CNBC for US symbols when Yahoo has none. If neither answers, the page names the symbols whose dates are
+missing and asks again within an hour.
+
 **News & insiders.** Headlines about what you hold and the wider market, and what company insiders have been buying and selling.
 
 ## Plan

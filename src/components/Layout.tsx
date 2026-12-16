@@ -89,6 +89,7 @@ const NAV: { title: string; links: { href: string; label: string }[] }[] = [
     title: 'Markets',
     links: [
       { href: '/markets', label: 'Watchlist' },
+      { href: '/calendar', label: 'Calendar' },
       { href: '/news', label: 'News & insiders' }
     ]
   },

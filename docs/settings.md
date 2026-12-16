@@ -29,7 +29,7 @@ TradeLantern works without any keys. Only the admin can change this section.
 |---|---|---|
 | Yahoo Finance | Prices, history, splits, dividends, exchange rates, search, profiles, fund holdings, news, insider trades, earnings dates | None |
 | [Finnhub](https://finnhub.io/register) | Live trade-by-trade US prices, company news, insider filings | Free, optional |
-| CNBC | US prices with pre-market and after-hours trades | None, optional |
+| CNBC | US prices with pre-market and after-hours trades (optional), and earnings dates when Yahoo has none | None |
 
 **Finnhub.** Sign up for a free key, paste it and press **Save key**. It is stored encrypted.
 

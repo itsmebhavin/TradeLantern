@@ -210,10 +210,13 @@ function Movers({ rows, currency }: { rows: { asset: { symbol: string; dataSourc
 
 function Upcoming({ events }: { events: AssetEvent[] }) {
   if (!events.length) return null;
-  const label = { EARNINGS: 'Earnings', EX_DIVIDEND: 'Ex-dividend', DIVIDEND_PAY: 'Dividend paid' } as const;
+  const label = { EARNINGS: 'Earnings', EX_DIVIDEND: 'Ex-dividend', DIVIDEND_PAY: 'Dividend paid', SPLIT: 'Split' } as const;
   return (
     <section className="section">
-      <h2>Coming up</h2>
+      <div className="section-head">
+        <h2>Coming up</h2>
+        <Link href="/calendar">Calendar</Link>
+      </div>
       <table className="ledger">
         <tbody>
           {events.slice(0, 8).map((e, i) => (

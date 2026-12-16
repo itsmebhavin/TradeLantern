@@ -58,8 +58,12 @@ export interface InsiderTransaction {
 export interface AssetEvent {
   symbol: string;
   dataSource: string;
-  kind: 'EARNINGS' | 'EX_DIVIDEND' | 'DIVIDEND_PAY';
+  kind: 'EARNINGS' | 'EX_DIVIDEND' | 'DIVIDEND_PAY' | 'SPLIT';
   date: string;
+  /** Last possible day, when only a range is known. */
+  endDate?: string | null;
+  /** Not confirmed by the company. */
+  estimated?: boolean;
   detail: string | null;
 }
 
@@ -84,6 +88,8 @@ export interface AssetProfileData {
   beta: number | null;
   expenseRatio: number | null;
   events: AssetEvent[];
+  /** Only the basics, because Yahoo refused the full lookup. */
+  limited?: boolean;
 }
 
 export interface HistoryData {

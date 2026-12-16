@@ -62,7 +62,8 @@ Using CasaOS, or want another port or data folder? See [Installing](docs/install
 
 **Markets**
 - Live prices, with optional pre-market and after-hours prices
-- Watchlist, news about what you hold, insider buying and selling, upcoming earnings and dividend dates
+- Calendar of earnings, dividends and splits for what you hold and watch
+- Watchlist, news about what you hold, insider buying and selling
 
 **Your data**
 - Imports from Ghostfolio, Robinhood and most CSV files, with a preview and a duplicate check

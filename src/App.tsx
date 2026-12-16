@@ -17,6 +17,7 @@ const Allocation = lazy(() => import('./pages/Allocation'));
 const Income = lazy(() => import('./pages/Income'));
 const Taxes = lazy(() => import('./pages/Taxes'));
 const Markets = lazy(() => import('./pages/Markets'));
+const Calendar = lazy(() => import('./pages/Calendar'));
 const News = lazy(() => import('./pages/News'));
 const Fire = lazy(() => import('./pages/Fire'));
 const ImportPage = lazy(() => import('./pages/Import'));
@@ -54,6 +55,7 @@ export function App() {
             <Route path="/income" component={Income} />
             <Route path="/taxes" component={Taxes} />
             <Route path="/markets" component={Markets} />
+            <Route path="/calendar" component={Calendar} />
             <Route path="/news" component={News} />
             <Route path="/fire" component={Fire} />
             <Route path="/import" component={ImportPage} />
