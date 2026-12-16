@@ -1,4 +1,4 @@
-# Pushing a tag such as v1.2.0 tests that version, publishes its Docker image and creates the GitHub release.
+# Pushing a tag such as v1.2.0 tests that version, publishes its Docker image to GitHub and Docker Hub, and creates the GitHub release.
 name: Release
 on:
   push:
@@ -27,6 +27,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -35,6 +39,8 @@ jobs:
           tags: |
             ${{ steps.version.outputs.image }}:${{ steps.version.outputs.version }}
             ${{ steps.version.outputs.image }}:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/tradelantern:${{ steps.version.outputs.version }}
+            ${{ vars.DOCKERHUB_USERNAME }}/tradelantern:latest
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.version.outputs.version }}

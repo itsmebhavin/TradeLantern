@@ -47,7 +47,7 @@ site/              the project's web page
 2. Run `npm version 1.2.0 --no-git-tag-version` to update `package.json`. Commit both and merge them through a pull request.
 3. Tag the merged commit: `git switch main && git pull && git tag v1.2.0 && git push origin v1.2.0`.
 
-GitHub then tests that version, publishes the Docker image to `ghcr.io` and creates the release with those notes.
+GitHub then tests that version, publishes the Docker image to `ghcr.io` and Docker Hub, and creates the release with those notes.
 
 ## The web page
 

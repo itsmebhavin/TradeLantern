@@ -1,5 +1,5 @@
 # ---- build ---------------------------------------------------------------------------
-FROM node:22-alpine AS build
+FROM public.ecr.aws/docker/library/node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -9,7 +9,7 @@ RUN npm test && npm run build
 
 # ---- run -----------------------------------------------------------------------------
 # The server is bundled into one file, so the image carries no node_modules.
-FROM node:22-alpine
+FROM public.ecr.aws/docker/library/node:22-alpine
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
