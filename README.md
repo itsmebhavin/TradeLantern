@@ -87,6 +87,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to help or to run it for development, and
 report a security problem. Never post your database, exports or broker reports in an issue.
 [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
+## Acknowledgements
+
+Built with help from [Claude Code](https://claude.com/claude-code).
+
 ## Disclaimer
 
 TradeLantern is a record-keeping tool, not financial or tax advice. Check its numbers against your broker's
