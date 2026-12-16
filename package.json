@@ -1,0 +1,41 @@
+{
+  "name": "tradelantern",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A light, accurate, self-hosted portfolio tracker. Imports Ghostfolio data.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"tsx watch server/index.ts\" \"vite\"",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/build-server.mjs",
+    "start": "node dist/server.js",
+    "reset-password": "node dist/reset-password.js",
+    "test": "vitest run",
+    "mock": "node scripts/mock-api.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wouter": "^3.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

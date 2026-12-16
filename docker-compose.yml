@@ -1,0 +1,32 @@
+# TradeLantern: one container, one data folder. No Postgres, no Redis.
+#   docker compose up -d --build      then open http://<server>:8080
+# To change the port, data folder or time zone, copy .env.example to .env and edit it.
+name: tradelantern
+services:
+  tradelantern:
+    build: .
+    image: tradelantern:latest
+    container_name: tradelantern
+    restart: unless-stopped
+    ports:
+      - "${TL_PORT:-8080}:8080"
+    volumes:
+      - ${TL_DATA:-./data}:/data
+    environment:
+      TZ: ${TZ:-UTC}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
+      AUTH_PROXY_HEADER: ${AUTH_PROXY_HEADER:-}
+    mem_limit: 256m
+    labels:
+      icon: ${TL_ICON:-}
+x-casaos:
+  architectures: [amd64, arm64]
+  main: tradelantern
+  port_map: "${TL_PORT:-8080}"
+  title:
+    en_us: TradeLantern
+  tagline:
+    en_us: Light, accurate portfolio tracker (imports Ghostfolio)
+  icon: ${TL_ICON:-}
+  category: Finance

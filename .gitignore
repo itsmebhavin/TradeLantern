@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+.DS_Store
+.claude
+
+# Never publish portfolio data or secrets.
+data
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.key
+*.csv
+*.log
+tradelantern-export*.json

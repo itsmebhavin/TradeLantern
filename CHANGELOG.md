@@ -1,0 +1,16 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
+action from you, the second for new features, the third for fixes.
+
+## 1.0.0
+
+First public release.
+
+- Portfolio tracking across accounts: holdings, lots, realized and unrealized gains, income, performance and allocation.
+- Cost basis per account: first in first out, last in first out, highest cost, average, or lots you choose.
+- Automatic stock splits, reinvested dividends in one step, and wash-sale adjustments.
+- Imports from Ghostfolio, Robinhood's activity report and other CSV files; exports back to Ghostfolio.
+- Live prices from Yahoo Finance, with optional Finnhub streaming and CNBC pre-market and after-hours prices.
+- Data health: finds missing dividends, oversold positions, duplicates and price problems.
+- Scheduled database backups, and a command to reset a forgotten password.
