@@ -17,12 +17,14 @@ It runs as one small container on a home server, with no separate database to lo
 You need [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
-git clone https://github.com/itsmebhavin/TradeLantern.git tradelantern
-cd tradelantern
-docker compose up -d --build
+mkdir tradelantern && cd tradelantern
+curl -fsSLO https://raw.githubusercontent.com/itsmebhavin/TradeLantern/main/docker-compose.yml
+docker compose up -d
 ```
 
 Open `http://<server>:8080` and create your login straight away: the first person to sign up becomes the admin.
+
+The image is on [Docker Hub](https://hub.docker.com/r/itsmebhavin/tradelantern), for amd64 and arm64 machines.
 
 Using CasaOS, or want another port or data folder? See [Installing](docs/installing.md).
 

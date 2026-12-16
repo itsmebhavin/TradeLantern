@@ -21,6 +21,9 @@ npm run typecheck
 The mock answers with the real response shapes and includes the awkward cases: NVDA's 10-for-1
 and VGT's 8-for-1 splits, a London ETF quoted in pence, a euro stock, crypto trading on weekends.
 
+To try your changes in a container, build the image under the name `docker-compose.yml` uses, then start it:
+`docker build -t itsmebhavin/tradelantern:latest . && docker compose up -d`.
+
 ```
 shared/engine/     the calculation engine: lots, splits, FX, cash, daily series, TWR, XIRR, periods (pure functions)
 shared/            settings, market data types, country/region tables

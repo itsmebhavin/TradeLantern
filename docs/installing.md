@@ -12,19 +12,23 @@ It is made for ordinary PCs and servers (amd64) and 64-bit ARM machines. The con
 ## Docker Compose
 
 ```bash
-git clone https://github.com/itsmebhavin/TradeLantern.git tradelantern
-cd tradelantern
-docker compose up -d --build
+mkdir tradelantern && cd tradelantern
+curl -fsSLO https://raw.githubusercontent.com/itsmebhavin/TradeLantern/main/docker-compose.yml
+docker compose up -d
 ```
 
 Open `http://<server>:8080` and create your login.
 
-To change the port, data folder or time zone, copy the example settings, edit the copy, and start it again:
+This downloads the ready-made image from [Docker Hub](https://hub.docker.com/r/itsmebhavin/tradelantern). The same image is on
+GitHub as `ghcr.io/itsmebhavin/tradelantern`. To stay on one version, change `latest` in `docker-compose.yml` to a version number,
+such as `1.0.0`.
+
+To change the port, data folder or time zone, download the example settings, edit them, and start it again:
 
 ```bash
-cp .env.example .env
+curl -fsSL https://raw.githubusercontent.com/itsmebhavin/TradeLantern/main/.env.example -o .env
 nano .env
-docker compose up -d --build
+docker compose up -d
 ```
 
 Choose the data folder (`TL_DATA`) before you enter anything. If you change it later, stop the app and move the old
@@ -32,16 +36,54 @@ folder's contents across first.
 
 ## CasaOS
 
-TradeLantern is built on your machine, so you install it from a terminal once. After that it shows on the CasaOS dashboard
-like any other app.
+You can install it from the CasaOS screen or from a terminal. Either way, it shows on the dashboard like any other app. Choose one, and
+don't run both: two copies must never share a data folder.
+
+### From the CasaOS screen
+
+1. Press **+**, then **Install a customized app**, then **Import**.
+2. Paste this, with your own [time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones):
+
+   ```yaml
+   name: tradelantern
+   services:
+     tradelantern:
+       image: itsmebhavin/tradelantern:latest
+       container_name: tradelantern
+       restart: unless-stopped
+       ports:
+         - "8090:8080"
+       volumes:
+         - /DATA/AppData/tradelantern:/data
+       environment:
+         TZ: America/Chicago
+       mem_limit: 256m
+   x-casaos:
+     architectures: [amd64, arm64]
+     main: tradelantern
+     port_map: "8090"
+     title:
+       en_us: TradeLantern
+     icon: https://itsmebhavin.github.io/TradeLantern/apple-touch-icon.png
+     category: Finance
+   ```
+
+3. Install it, open `http://<server>:8090` and create your login.
+
+Port 8080 is often taken on CasaOS, so this uses 8090. `/DATA/AppData` is where CasaOS apps keep their data.
+
+Installed this way, there is no app folder. Stop and start the app from the dashboard, and where these guides say
+`docker compose exec tradelantern`, use `docker exec -it tradelantern` instead.
+
+### From a terminal
 
 1. Connect to your CasaOS machine: `ssh <user>@<server>`. CasaOS also has a terminal in its web page.
-2. Download it and create its settings file:
+2. Download the two files it needs:
 
    ```bash
-   git clone https://github.com/itsmebhavin/TradeLantern.git ~/tradelantern
-   cd ~/tradelantern
-   cp .env.example .env
+   mkdir ~/tradelantern && cd ~/tradelantern
+   curl -fsSLO https://raw.githubusercontent.com/itsmebhavin/TradeLantern/main/docker-compose.yml
+   curl -fsSL https://raw.githubusercontent.com/itsmebhavin/TradeLantern/main/.env.example -o .env
    nano .env
    ```
 
@@ -54,15 +96,14 @@ like any other app.
    TZ=America/Chicago
    ```
 
-   Port 8080 is often taken on CasaOS, so this uses 8090. Use the same port in `TL_ICON`, with your server's address.
-   `/DATA/AppData` is where CasaOS apps keep their data.
+   Use the same port in `TL_ICON`, with your server's address.
 
-4. Start it: `docker compose up -d --build`. The first build takes a few minutes.
+4. Start it: `docker compose up -d`.
 5. Open `http://<server>:8090` and create your login.
 
 If Docker says "permission denied", put `sudo` in front of the `docker` commands.
 
-Change settings in `.env`, not in CasaOS's own settings window. The next update uses `.env` and would undo changes made there.
+With this method, change settings in `.env`, not in CasaOS's own settings window. The next update uses `.env` and would undo changes made there.
 
 ## Without Docker
 
@@ -86,13 +127,15 @@ Open `http://localhost:8080`. Only that computer can reach it. To allow other de
 3. In the app's folder:
 
    ```bash
-   git pull
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    ```
 
    Without Docker: `git pull`, `npm ci`, `npm run build`, then start it again.
 
 Your data folder is not touched. The bottom of **Settings** shows the version you are running.
+
+If you cloned the project to install it, run `git pull` once before step 3, to switch from building the image to downloading it.
 
 ## Reaching it from outside your home
 

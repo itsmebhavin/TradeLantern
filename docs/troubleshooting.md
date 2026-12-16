@@ -3,7 +3,7 @@
 ## Installing and logging in
 
 **"Port is already allocated" or "address already in use".** Another app uses that port. Set `TL_PORT` in `.env` to a free one, such as
-8090, and run `docker compose up -d --build` again.
+8090, and run `docker compose up -d` again.
 
 **What is the default login?** There isn't one. The first person to open the app creates it.
 
