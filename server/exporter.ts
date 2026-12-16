@@ -2,6 +2,7 @@
 // over one bad field, so this follows its import rules (checked against 3.86). Pure; see tests/exporter.test.ts.
 
 import { toTimestamp } from '../shared/engine/dates';
+import { VERSION } from '../shared/version';
 
 export interface ExportInput {
   accounts: any[];
@@ -87,7 +88,7 @@ export function toGhostfolio(x: ExportInput) {
   const activities = trades.map((a) => toActivity(a, x));
 
   return {
-    meta: { date: now, version: 'tradelantern-1.0.0' },
+    meta: { date: now, version: `tradelantern-${VERSION}` },
     accounts: x.accounts.map((a) => ({
       balances: x.balances(a.id).map((b) => ({ date: `${b.date}T00:00:00.000Z`, value: b.value })),
       comment: a.comment,
