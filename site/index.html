@@ -315,9 +315,10 @@ footer .links a{padding-block:10px}
     </div>
     <div class="code">
       <button type="button" id="copy">Copy</button>
-      <pre tabindex="0" aria-label="Install commands"><code id="commands">git clone https://github.com/itsmebhavin/TradeLantern.git tradelantern
-cd tradelantern
-docker compose up -d --build</code></pre>
+      <pre tabindex="0" aria-label="Install commands"><code id="commands">mkdir tradelantern && cd tradelantern
+curl -fsSLO \
+  https://github.com/itsmebhavin/TradeLantern/raw/main/docker-compose.yml
+docker compose up -d</code></pre>
     </div>
   </div>
 </section>
@@ -331,7 +332,7 @@ docker compose up -d --build</code></pre>
       <div><dt>Storage</dt><dd><b>SQLite</b>, through the version built into Node.js.</dd></div>
       <div><dt>Market data</dt><dd><b>Yahoo Finance</b>, with optional <b>Finnhub</b> and <b>CNBC</b>.</dd></div>
       <div><dt>Build and tests</dt><dd><b>Vite</b> and <b>esbuild</b> for bundling, and <b>Vitest</b> for the calculation engine, importers and backups.</dd></div>
-      <div><dt>Shipping</dt><dd>One <b>Docker</b> image on Alpine Linux, tested and built by <b>GitHub Actions</b>.</dd></div>
+      <div><dt>Shipping</dt><dd>One <b>Docker</b> image on Alpine Linux, tested and built by <b>GitHub Actions</b> for Intel, AMD and ARM machines.</dd></div>
       <div><dt>Typeface</dt><dd><b>Atkinson Hyperlegible Next</b>, designed to keep similar characters easy to tell apart.</dd></div>
     </dl>
   </div>
@@ -359,6 +360,7 @@ docker compose up -d --build</code></pre>
   <div class="wrap">
     <div class="links">
       <a href="https://github.com/itsmebhavin/TradeLantern">GitHub</a>
+      <a href="https://hub.docker.com/r/itsmebhavin/tradelantern">Docker Hub</a>
       <a href="https://github.com/itsmebhavin/TradeLantern/blob/main/CHANGELOG.md">Changelog</a>
       <a href="https://github.com/itsmebhavin/TradeLantern/blob/main/CONTRIBUTING.md">Contributing</a>
       <a href="https://github.com/itsmebhavin/TradeLantern/blob/main/SECURITY.md">Security</a>

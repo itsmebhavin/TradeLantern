@@ -1,11 +1,10 @@
 # TradeLantern: one container, one data folder. No Postgres, no Redis.
-#   docker compose up -d --build      then open http://<server>:8080
+#   docker compose up -d      then open http://<server>:8080
 # To change the port, data folder or time zone, copy .env.example to .env and edit it.
 name: tradelantern
 services:
   tradelantern:
-    build: .
-    image: tradelantern:latest
+    image: itsmebhavin/tradelantern:latest
     container_name: tradelantern
     restart: unless-stopped
     ports:
