@@ -160,8 +160,7 @@ export async function news(query: string, count = 12): Promise<NewsItem[]> {
       publisher: n.publisher ?? null,
       url: n.link,
       time: Number(n.providerPublishTime) * 1000,
-      symbols: n.relatedTickers ?? [],
-      image: n.thumbnail?.resolutions?.find((r: any) => r.width >= 140)?.url ?? n.thumbnail?.resolutions?.[0]?.url ?? null
+      symbols: n.relatedTickers ?? []
     }));
 }
 

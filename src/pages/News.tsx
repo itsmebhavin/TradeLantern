@@ -59,7 +59,6 @@ export function NewsList({ items }: { items: NewsItem[] }) {
         {shown.map((n) => (
           <a key={n.id} className="news-item" href={n.url} target="_blank" rel="noreferrer noopener">
             <span className="news-title">{n.title}</span>
-            {n.image ? <img className="news-thumb" src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span />}
             <span className="news-meta">
               <span>{n.publisher}</span>
               <span>{ago(n.time)}</span>
@@ -69,7 +68,7 @@ export function NewsList({ items }: { items: NewsItem[] }) {
                 </span>
               ))}
             </span>
-            {n.summary && <span className="small muted" style={{ gridColumn: 1 }}>{n.summary.length > 220 ? n.summary.slice(0, 220) + '…' : n.summary}</span>}
+            {n.summary && <span className="small muted">{n.summary.length > 220 ? n.summary.slice(0, 220) + '…' : n.summary}</span>}
           </a>
         ))}
       </div>
