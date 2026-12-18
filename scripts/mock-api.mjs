@@ -275,7 +275,7 @@ function finnhub(path, q) {
     return [200, { c: c.regularMarketPrice, pc: c.chartPreviousClose, d: c.regularMarketPrice - c.chartPreviousClose, dp: (c.regularMarketPrice / c.chartPreviousClose - 1) * 100, h: c.regularMarketDayHigh, l: c.regularMarketDayLow, o: c.chartPreviousClose, t: c.regularMarketTime }];
   }
   if (path === '/search') return [200, { result: Object.keys(U).filter((s) => s.includes(String(q.q).toUpperCase())).map((s) => ({ symbol: s, description: U[s].name, type: 'Common Stock' })) }];
-  if (path === '/company-news') return [200, news(sym, 6).map((n, i) => ({ id: hash(n.uuid), headline: n.title, source: n.publisher, url: n.link, datetime: n.providerPublishTime, related: sym, summary: 'Summary.', image: '' }))];
+  if (path === '/company-news') return [200, news(sym, 6).map((n, i) => ({ id: hash(n.uuid), headline: n.title, source: n.publisher, url: n.link, datetime: n.providerPublishTime, related: sym, summary: 'Summary.' }))];
   if (path === '/news') return [200, news('market', 6).map((n) => ({ id: hash(n.uuid), headline: n.title.replace('market', 'Markets'), source: n.publisher, url: n.link, datetime: n.providerPublishTime, related: '', summary: '' }))];
   if (path === '/stock/insider-transactions') {
     return [200, { symbol: sym, data: [

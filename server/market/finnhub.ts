@@ -62,8 +62,7 @@ export async function companyNews(symbol: string, key: string, days = 10): Promi
       .split(',')
       .map((s: string) => s.trim())
       .filter(Boolean),
-    summary: n.summary || null,
-    image: n.image || null
+    summary: n.summary || null
   }));
 }
 
@@ -76,8 +75,7 @@ export async function marketNews(key: string, category = 'general'): Promise<New
     url: n.url,
     time: Number(n.datetime) * 1000,
     symbols: n.related ? String(n.related).split(',').filter(Boolean) : [],
-    summary: n.summary || null,
-    image: n.image || null
+    summary: n.summary || null
   }));
 }
 

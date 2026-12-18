@@ -37,7 +37,6 @@ export interface NewsItem {
   time: number;
   symbols: string[];
   summary?: string | null;
-  image?: string | null;
 }
 
 export interface InsiderTransaction {
