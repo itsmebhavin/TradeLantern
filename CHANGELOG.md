@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
 action from you, the second for new features, the third for fixes.
 
+## 1.1.1
+
+- News no longer shows article thumbnails. They loaded straight from each publisher's website, which security software could block as a threat.
+
 ## 1.1.0
 
 - New Calendar page: earnings, dividends and splits for what you hold and watch, with the dividends you may get over the next year.
