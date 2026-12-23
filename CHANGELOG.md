@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
 action from you, the second for new features, the third for fixes.
 
+## 1.2.0
+
+- New Default account setting under Settings > Portfolio: the account filter starts on that account each time you open TradeLantern. Choosing another account in the filter now lasts until you close the tab.
+
 ## 1.1.1
 
 - News no longer shows article thumbnails. They loaded straight from each publisher's website, which security software could block as a threat.
