@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { api, useApi } from '../lib/api';
 import { ago } from '../lib/format';
-import { dataChanged, setState, stopStream, toast, useSettings, useStore } from '../lib/store';
+import { dataChanged, setAccountFilter, setState, signOut, toast, useSettings, useStore } from '../lib/store';
 import { Backups } from '../components/Backups';
-import { PageHead } from '../components/Layout';
+import { AccountOptions, PageHead, useAccountChoices } from '../components/Layout';
 import { Field, Notice } from '../components/ui';
 import { CURRENCIES, type UserSettings } from '../../shared/settings';
 import { VERSION } from '../../shared/version';
@@ -29,6 +29,7 @@ export default function Settings() {
   const [s, setS] = useState<UserSettings>(settings);
   const [saving, setSaving] = useState(false);
   const market = useApi<MarketStatus>('/market');
+  const accounts = useAccountChoices();
   const [key, setKey] = useState('');
   const [pw, setPw] = useState({ current: '', next: '' });
   const perMinute = market.data ? Math.ceil((market.data.finnhubSymbols * 60) / market.data.quoteInterval) : 0;
@@ -40,6 +41,7 @@ export default function Settings() {
       const r = await api<{ settings: UserSettings }>('/settings', { method: 'PUT', body: patch });
       setState((st) => ({ user: st.user ? { ...st.user, settings: r.settings } : st.user }));
       setS(r.settings);
+      if (r.settings.defaultAccount !== settings.defaultAccount) setAccountFilter(r.settings.defaultAccount ? [r.settings.defaultAccount] : []);
       toast('Settings saved');
       dataChanged();
     } catch (e: any) {
@@ -81,8 +83,7 @@ export default function Settings() {
     if (!confirmName) return;
     try {
       await api('/account', { method: 'DELETE', body: { confirm: confirmName } });
-      stopStream();
-      setState({ session: 'out', user: null });
+      signOut();
     } catch (e: any) {
       toast(e.message, 'error');
     }
@@ -133,6 +134,13 @@ export default function Settings() {
               ))}
             </select>
           </Field>
+          {accounts.length > 0 && (
+            <Field label="Default account" hint="The account filter starts on this account each time you open TradeLantern.">
+              <select className="select" value={s.defaultAccount ?? ''} onChange={(e) => setS({ ...s, defaultAccount: e.target.value || null })}>
+                <AccountOptions accounts={accounts} />
+              </select>
+            </Field>
+          )}
           <Field label="Benchmarks" hint="Up to four Yahoo symbols, e.g. SPY, VT, QQQ.">
             <input className="input" value={s.benchmarks.join(', ')} onChange={(e) => setS({ ...s, benchmarks: e.target.value.split(/[\s,]+/).filter(Boolean) })} />
           </Field>

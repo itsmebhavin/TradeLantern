@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Route, Switch } from 'wouter';
 import { api } from './lib/api';
-import { applyTheme, setState, startStream, useStore, type User } from './lib/store';
+import { setState, signIn, startStream, useStore, type User } from './lib/store';
 import { Brand, Shell } from './components/Layout';
 import { Field, Loading, Notice, Toasts } from './components/ui';
 import { CURRENCIES } from '../shared/settings';
@@ -28,10 +28,7 @@ export function App() {
   const session = useStore((s) => s.session);
   useEffect(() => {
     api<{ user: User }>('/me')
-      .then((r) => {
-        applyTheme(r.user.settings.theme);
-        setState({ session: 'in', user: r.user });
-      })
+      .then((r) => signIn(r.user))
       .catch(() => setState({ session: 'out', user: null }));
   }, []);
   useEffect(() => {
@@ -98,8 +95,7 @@ function Auth() {
           ? { username, password, baseCurrency: currency, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
           : { username, password };
       const r = await api<{ user: User }>(`/auth/${mode}`, { body });
-      applyTheme(r.user.settings.theme);
-      setState({ session: 'in', user: r.user });
+      signIn(r.user);
     } catch (err: any) {
       setError(err.message);
     } finally {

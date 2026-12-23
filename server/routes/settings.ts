@@ -32,6 +32,8 @@ export const settingsRoutes = new Hono<AppEnv>()
       return bad(c, 'Unknown time zone');
     }
     if (!['slow', 'medium', 'fast'].includes(next.tickerSpeed)) return bad(c, 'Unknown ticker speed');
+    next.defaultAccount = next.defaultAccount || null;
+    if (next.defaultAccount && !get('SELECT 1 FROM accounts WHERE id = ? AND user_id = ?', next.defaultAccount, u.id)) return bad(c, 'Unknown account');
     if (patch.targets) {
       const t: Record<string, number> = {};
       for (const [k, v] of Object.entries(patch.targets)) if (Number(v) > 0 && Number(v) <= 1) t[k] = Number(v);

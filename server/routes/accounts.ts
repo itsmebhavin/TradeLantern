@@ -109,6 +109,7 @@ export const accountRoutes = new Hono<AppEnv>()
     const id = c.req.param('id');
     const r = tx(() => {
       const res = run('DELETE FROM accounts WHERE id = ? AND user_id = ?', id, u.id);
+      if (res.changes && u.settings.defaultAccount === id) run('UPDATE users SET settings = ? WHERE id = ?', JSON.stringify({ ...u.settings, defaultAccount: null }), u.id);
       bumpDataVersion(u.id);
       return res;
     });

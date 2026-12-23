@@ -24,7 +24,7 @@ interface State {
 let state: State = {
   session: 'loading',
   user: null,
-  accountFilter: readFilter(),
+  accountFilter: [],
   quotes: {},
   flashes: {},
   streaming: false,
@@ -33,11 +33,14 @@ let state: State = {
 };
 const listeners = new Set<() => void>();
 
-function readFilter(): string[] {
+// The account filter lasts for one visit in this tab; each visit starts on the default account.
+const FILTER_KEY = 'll.accounts';
+
+function readFilter(): string[] | null {
   try {
-    return JSON.parse(localStorage.getItem('ll.accounts') || '[]');
+    return JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? 'null');
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -62,11 +65,27 @@ export const useSettings = () => useStore((s) => s.user?.settings ?? DEFAULT_SET
 
 export function setAccountFilter(ids: string[]) {
   try {
-    localStorage.setItem('ll.accounts', JSON.stringify(ids));
+    sessionStorage.setItem(FILTER_KEY, JSON.stringify(ids));
   } catch {
-    /* private mode */
+    /* storage turned off */
   }
   setState({ accountFilter: ids });
+}
+
+export function signIn(user: User) {
+  applyTheme(user.settings.theme);
+  const fallback = user.settings.defaultAccount ? [user.settings.defaultAccount] : [];
+  setState({ session: 'in', user, accountFilter: readFilter() ?? fallback });
+}
+
+export function signOut() {
+  stopStream();
+  try {
+    sessionStorage.removeItem(FILTER_KEY);
+  } catch {
+    /* storage turned off */
+  }
+  setState({ session: 'out', user: null, accountFilter: [] });
 }
 
 let toastId = 0;
