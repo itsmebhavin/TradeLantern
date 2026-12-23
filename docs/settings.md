@@ -10,6 +10,7 @@ change them.
 | Base currency | Totals, gains and returns are shown in it |
 | Time zone | Decides which day a trade falls on and when "today" starts |
 | Cost basis for new accounts | The starting choice for accounts you add or import |
+| Default account | The account the account filter starts on each time you open TradeLantern. Choosing another account in the filter lasts until you close the tab. Shown when you have more than one account |
 | Benchmarks | Up to four Yahoo symbols to compare with, such as SPY, VT, QQQ |
 
 ## Display

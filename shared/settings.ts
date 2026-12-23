@@ -8,6 +8,8 @@ export interface UserSettings {
   /** Hide amounts on screen (percentages stay visible). */
   privacy: boolean;
   defaultCostBasisMethod: CostBasisMethod;
+  /** The account the account filter starts on at each visit; null for all accounts. */
+  defaultAccount: string | null;
   benchmarks: string[];
   tickerTape: string[];
   showTickerTape: boolean;
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'system',
   privacy: false,
   defaultCostBasisMethod: 'FIFO',
+  defaultAccount: null,
   benchmarks: ['SPY'],
   tickerTape: ['^GSPC', '^IXIC', '^DJI', '^RUT', '^VIX', '^TNX', 'GC=F', 'CL=F', 'BTC-USD', 'EURUSD=X'],
   showTickerTape: true,

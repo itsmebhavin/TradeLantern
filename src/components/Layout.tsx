@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { api, useApi } from '../lib/api';
 import { pct, price } from '../lib/format';
-import { applyTheme, setAccountFilter, setState, stopStream, toast, useSettings, useStore } from '../lib/store';
+import { applyTheme, setAccountFilter, setState, signOut, toast, useSettings, useStore } from '../lib/store';
 import { Icon } from './ui';
 import type { Quote } from '../../shared/market';
 
@@ -121,8 +121,7 @@ export function Shell({ children }: { children: ReactNode }) {
   };
   const logout = async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
-    stopStream();
-    setState({ session: 'out', user: null });
+    signOut();
   };
 
   const isActive = (href: string) => (href === '/' ? location === '/' : location.startsWith(href));
@@ -209,11 +208,33 @@ export function PageHead({ title, intro, tools }: { title: string; intro?: React
   );
 }
 
+type AccountChoice = { id: string; name: string; isExcluded: boolean };
+
+/** The accounts to choose from, or none when there is only one. */
+export function useAccountChoices(): AccountChoice[] {
+  const { data } = useApi<{ accounts: AccountChoice[] }>('/accounts');
+  return data && data.accounts.length > 1 ? data.accounts : [];
+}
+
+export function AccountOptions({ accounts }: { accounts: AccountChoice[] }) {
+  return (
+    <>
+      <option value="">All accounts</option>
+      {accounts.map((a) => (
+        <option key={a.id} value={a.id}>
+          {a.name}
+          {a.isExcluded ? ' (excluded)' : ''}
+        </option>
+      ))}
+    </>
+  );
+}
+
 /** Account filter used by the portfolio pages. */
 export function AccountFilter() {
   const selected = useStore((s) => s.accountFilter);
-  const { data } = useApi<{ accounts: { id: string; name: string; isExcluded: boolean }[] }>('/accounts');
-  if (!data || data.accounts.length < 2) return null;
+  const accounts = useAccountChoices();
+  if (!accounts.length) return null;
   return (
     <select
       className="select"
@@ -222,13 +243,7 @@ export function AccountFilter() {
       value={selected.length === 1 ? selected[0] : ''}
       onChange={(e) => setAccountFilter(e.target.value ? [e.target.value] : [])}
     >
-      <option value="">All accounts</option>
-      {data.accounts.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.name}
-          {a.isExcluded ? ' (excluded)' : ''}
-        </option>
-      ))}
+      <AccountOptions accounts={accounts} />
     </select>
   );
 }
