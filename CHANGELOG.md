@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
 action from you, the second for new features, the third for fixes.
 
+## 1.4.0
+
+- The dividend form has a price per share field. With Reinvested ticked, enter the shares and the price your broker shows, and the gross amount fills in. Typing the gross amount fills in the price instead.
+- Data health finds dividends whose amount is the share price instead of the total, and corrects each one and its reinvestment buy with one click.
+
 ## 1.3.0
 
 - TradeLantern can be installed as an app, in its own window with an icon in your dock, taskbar or home screen. See Install as an app in Settings. Browsers only allow this over HTTPS.

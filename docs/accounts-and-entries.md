@@ -55,14 +55,20 @@ When you enter a sell, **What this sell does** shows the lots it uses and the ga
 
 ## Dividends
 
-Choose **Dividend** and enter the **gross amount**, plus any **tax withheld**. Shares are optional.
+Choose **Dividend** and enter the **gross amount**, the whole dividend before tax, plus any **tax withheld**. Shares are
+optional. With shares, you can enter the **dividend per share** instead, and the total is worked out for you.
 
-**If the dividend bought more shares**, tick **Reinvested** and enter the shares you received. TradeLantern saves two entries:
-the dividend, which counts as income, and a buy, which adds the shares and their cost. Don't add the buy yourself as well.
+**If the dividend bought more shares**, tick **Reinvested** and enter the shares you received and the **price per share** your
+broker shows. The gross amount fills in as shares × price. If your broker shows the total instead, type that in **Gross amount**
+and the price fills in. TradeLantern saves two entries: the dividend, which counts as income, and a buy, which adds the shares
+and their cost. Don't add the buy yourself as well.
 
 ![The dividend form with Reinvested ticked](images/reinvested-dividend.webp)
 
 If you change or delete one of the two later, do the same to the other.
+
+**If a dividend's amount is really the share price**, for example 670.69 for 1.0064 shares when VOO traded near 670, Data
+health points it out and **Make it …** corrects the dividend and its buy together.
 
 **If you missed some**, Data health lists dividends that were paid while you held the shares and can add them. It records them
 as paid in cash. If they were reinvested, enter them yourself instead, so the shares are right.

@@ -16,6 +16,7 @@ export interface HealthItem {
     | 'POSSIBLE_DUPLICATE'
     | 'UNCLASSIFIED'
     | 'NEW_SPLIT'
+    | 'DIVIDEND_PRICE_AS_AMOUNT'
     | 'BACKUP_FAILED';
   severity: 'error' | 'warning' | 'info';
   title: string;
@@ -27,6 +28,8 @@ export interface HealthItem {
 
 /** Dividends are paid up to about a month after the ex-date; younger ones may simply not have arrived. */
 const PAYMENT_LAG_DAYS = 35;
+/** How near the day's closing price a dividend's amount must be to look like a share price typed as the amount. */
+const PRICE_AS_AMOUNT_TOLERANCE = 0.05;
 
 function priceOn(ds: string, sym: string, date: string): number | null {
   const r = get<{ close: number }>(
@@ -199,6 +202,25 @@ export function health(user: AuthUser): HealthItem[] {
     });
   }
 
+  // A dividend with shares whose amount is the share price: the price was typed where the total belongs.
+  for (const d of priceAsAmountDividends(user.id)) {
+    const key = `divprice:${d.id}`;
+    if (dismissed.has(key)) continue;
+    items.push({
+      id: key,
+      kind: 'DIVIDEND_PRICE_AS_AMOUNT',
+      severity: 'warning',
+      title: `${d.symbol} dividend on ${d.date}: the amount looks like the share price`,
+      detail:
+        `It is saved as ${d.amount.toFixed(2)} ${d.currency} for ${+d.quantity.toFixed(8)} shares, which makes ${d.unitPrice.toFixed(4)} a share, ` +
+        `but ${d.symbol} closed near ${d.market.toFixed(2)}. If ${d.amount.toFixed(2)} was the price, the dividend was ${(d.amount * d.quantity).toFixed(2)}.` +
+        (d.buyId ? ' The fix corrects its reinvestment buy too.' : ''),
+      assetKey: `${d.dataSource}:${d.symbol}`,
+      activityIds: d.buyId ? [d.id, d.buyId] : [d.id],
+      fix: { action: 'dividendPriceAsAmount', label: `Make it ${(d.amount * d.quantity).toFixed(2)}`, payload: { id: d.id } }
+    });
+  }
+
   // Exact duplicates in the same account (often a double import). Can be legitimate.
   const dups = all<{ ids: string; n: number; symbol: string; date: string; type: string }>(
     `SELECT GROUP_CONCAT(id) AS ids, COUNT(*) AS n, symbol, date, type FROM activities WHERE user_id = ?
@@ -261,4 +283,36 @@ export function sharesHeld(userId: string, ds: string, sym: string, date: string
     q += (a.type === 'BUY' ? 1 : -1) * a.quantity * f;
   }
   return Math.max(0, q);
+}
+
+/**
+ * Dividends saved with shares whose amount is close to that day's closing price, and closer to it than the price per
+ * share they work out to. The share price went into the amount field; the real dividend is shares × that amount.
+ */
+export function priceAsAmountDividends(userId: string) {
+  const rows = all<{ id: string; account_id: string; data_source: string; symbol: string; date: string; quantity: number; unit_price: number; currency: string }>(
+    `SELECT x.id, x.account_id, x.data_source, x.symbol, x.date, x.quantity, x.unit_price, x.currency FROM activities x
+     JOIN assets a ON a.data_source = x.data_source AND a.symbol = x.symbol AND (a.user_id IS NULL OR a.user_id = x.user_id)
+     WHERE x.user_id = ? AND x.type = 'DIVIDEND' AND x.data_source != 'MANUAL' AND x.quantity > 0 AND x.quantity != 1 AND x.currency = a.currency`,
+    userId
+  );
+  const found = [];
+  for (const r of rows) {
+    const market = priceOn(r.data_source, r.symbol, r.date);
+    if (!market) continue;
+    const amount = r.quantity * r.unit_price;
+    const off = (x: number) => Math.abs(x - market) / market;
+    if (off(amount) > PRICE_AS_AMOUNT_TOLERANCE || off(amount) >= off(r.unit_price)) continue;
+    const buy = get<{ id: string }>(
+      `SELECT id FROM activities WHERE user_id = ? AND account_id = ? AND type = 'BUY' AND data_source = ? AND symbol = ? AND date = ? AND ABS(quantity - ?) < 1e-9 LIMIT 1`,
+      userId,
+      r.account_id,
+      r.data_source,
+      r.symbol,
+      r.date,
+      r.quantity
+    );
+    found.push({ id: r.id, dataSource: r.data_source, symbol: r.symbol, date: r.date, quantity: r.quantity, unitPrice: r.unit_price, amount, currency: r.currency, market, buyId: buy?.id ?? null });
+  }
+  return found;
 }
