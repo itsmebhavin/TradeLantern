@@ -3,7 +3,7 @@ import { all, bumpDataVersion, get, run, tx } from '../db';
 import { newId } from '../crypto';
 import type { AppEnv } from '../auth';
 import { allocation, chart, dividends, performance, realizedReport, summary, xray } from '../portfolio';
-import { health } from '../health';
+import { health, priceAsAmountDividends } from '../health';
 import { ensureAsset } from '../market';
 import { scheduleSync } from '../prices';
 import { bad, filtersFrom, toCsv, jsonBody } from './util';
@@ -57,6 +57,19 @@ export const portfolioRoutes = new Hono<AppEnv>()
         bumpDataVersion(u.id);
       });
       return c.json({ fixed: item.activityIds.length });
+    }
+    if (action === 'dividendPriceAsAmount') {
+      const d = priceAsAmountDividends(u.id).find((x) => x.id === payload?.id);
+      if (!d) return bad(c, 'Nothing to fix');
+      const fee = get<{ fee: number }>('SELECT fee FROM activities WHERE id = ?', d.id)!.fee;
+      const now = new Date().toISOString();
+      tx(() => {
+        // The amount typed was the price: shares × price is the dividend, and the buy paid that price less tax per share.
+        run('UPDATE activities SET unit_price = ?, updated_at = ? WHERE id = ? AND user_id = ?', d.amount, now, d.id, u.id);
+        if (d.buyId) run('UPDATE activities SET unit_price = ?, updated_at = ? WHERE id = ? AND user_id = ?', d.amount - fee / d.quantity, now, d.buyId, u.id);
+        bumpDataVersion(u.id);
+      });
+      return c.json({ fixed: d.buyId ? 2 : 1 });
     }
     if (action === 'addDividends') {
       const { dataSource, symbol, currency } = payload;

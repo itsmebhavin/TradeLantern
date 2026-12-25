@@ -77,6 +77,7 @@ seems wrong. It finds:
 - symbols with no prices
 - trades you already adjusted for a split by hand
 - dividends you were paid but never recorded
+- dividends whose amount is the share price instead of the total
 - sells larger than the position
 - possible duplicates
 - holdings with no asset class

@@ -45,6 +45,9 @@ export function ActivityForm({
   const [quantity, setQuantity] = useState(src.quantity !== undefined ? String(src.quantity) : '');
   const [unitPrice, setUnitPrice] = useState(src.unitPrice !== undefined ? String(src.unitPrice) : '');
   const [amount, setAmount] = useState(src.type && ['DIVIDEND', 'INTEREST', 'DEPOSIT', 'WITHDRAWAL', 'LIABILITY'].includes(src.type) ? String(src.value ?? '') : '');
+  // A dividend with shares can be entered as a total or as a price per share; the other is worked out.
+  const [perShare, setPerShare] = useState(src.type === 'DIVIDEND' && src.quantity && src.quantity !== 1 ? String(src.unitPrice) : '');
+  const [typedPerShare, setTypedPerShare] = useState(false);
   const [reinvestChecked, setReinvestChecked] = useState(false);
   const [fee, setFee] = useState(src.fee ? String(src.fee) : '');
   const [currency, setCurrency] = useState(src.currency ?? '');
@@ -94,6 +97,24 @@ export function ActivityForm({
     }
   };
 
+  const linked = (shares: string, price: string) => (Number(shares) > 0 && Number(price) > 0 ? String(+(Number(shares) * Number(price)).toFixed(2)) : '');
+  const changeShares = (v: string) => {
+    setQuantity(v);
+    if (type !== 'DIVIDEND') return;
+    if (typedPerShare) setAmount(linked(v, perShare));
+    else setPerShare(Number(v) > 0 && Number(amount) > 0 ? String(+(Number(amount) / Number(v)).toFixed(4)) : '');
+  };
+  const changePerShare = (v: string) => {
+    setPerShare(v);
+    setTypedPerShare(true);
+    setAmount(linked(quantity, v));
+  };
+  const changeAmount = (v: string) => {
+    setAmount(v);
+    setTypedPerShare(false);
+    if (type === 'DIVIDEND') setPerShare(Number(quantity) > 0 && Number(v) > 0 ? String(+(Number(v) / Number(quantity)).toFixed(4)) : '');
+  };
+
   const body = useMemo(() => {
     const q = Number(quantity) || 0;
     const p = Number(unitPrice) || 0;
@@ -110,7 +131,7 @@ export function ActivityForm({
       date: d,
       time: time || null,
       quantity: amountType ? (type === 'DIVIDEND' && (q > 0 || reinvested) ? q : 1) : type === 'FEE' ? 0 : q,
-      unitPrice: amountType ? (type === 'DIVIDEND' && q > 0 ? a / q : a) : type === 'FEE' ? 0 : p,
+      unitPrice: amountType ? (type === 'DIVIDEND' && q > 0 ? (typedPerShare ? Number(perShare) || 0 : a / q) : a) : type === 'FEE' ? 0 : p,
       fee: Number(fee) || 0,
       currency: currency || account?.currency || settings.baseCurrency,
       fxRate: fxRate ? Number(fxRate) : null,
@@ -119,7 +140,7 @@ export function ActivityForm({
       tags: tagIds,
       reinvested
     };
-  }, [quantity, unitPrice, amount, fee, currency, fxRate, comment, lotPicks, accountId, type, symbol, d, time, tagIds, account, settings.baseCurrency, initial, allowsSymbol, amountType, reinvested]);
+  }, [quantity, unitPrice, amount, perShare, typedPerShare, fee, currency, fxRate, comment, lotPicks, accountId, type, symbol, d, time, tagIds, account, settings.baseCurrency, initial, allowsSymbol, amountType, reinvested]);
 
   // Live preview of what a sell realizes.
   useEffect(() => {
@@ -154,7 +175,7 @@ export function ActivityForm({
   };
 
   const total = isTrade ? (Number(quantity) || 0) * (Number(unitPrice) || 0) + (type === 'BUY' ? 1 : -1) * (Number(fee) || 0) : null;
-  const reinvestPrice = reinvested ? ((Number(amount) || 0) - (Number(fee) || 0)) / (Number(quantity) || 0) : 0;
+  const reinvestPrice = reinvested ? (body.unitPrice * body.quantity - body.fee) / body.quantity : 0;
   const r = preview?.realized;
   const base = preview?.baseCurrency ?? settings.baseCurrency;
 
@@ -251,13 +272,19 @@ export function ActivityForm({
               />
             )}
             <Field label={reinvested ? 'Shares received' : 'Shares (optional)'} hint={reinvested ? 'Use every decimal your broker shows.' : 'Lets income show per share.'}>
-              <input className="input num" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+              <input className="input num" inputMode="decimal" value={quantity} onChange={(e) => changeShares(e.target.value)} />
+            </Field>
+            <Field
+              label={`${reinvested ? 'Price per share' : 'Dividend per share'}${currency ? ` (${currency})` : ''}`}
+              hint={reinvested ? 'The price the shares were bought at, as your broker shows it.' : 'Fills in the total from the shares.'}
+            >
+              <input className="input num" inputMode="decimal" value={perShare} disabled={!(Number(quantity) > 0)} onChange={(e) => changePerShare(e.target.value)} placeholder="0.00" />
             </Field>
           </>
         )}
         {amountType && (
-          <Field label={type === 'DIVIDEND' ? 'Gross amount' : type === 'LIABILITY' ? 'Amount owed' : 'Amount'}>
-            <input className="input num" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
+          <Field label={type === 'DIVIDEND' ? 'Gross amount (total)' : type === 'LIABILITY' ? 'Amount owed' : 'Amount'} hint={type === 'DIVIDEND' ? 'The whole dividend before tax: shares × price per share.' : undefined}>
+            <input className="input num" inputMode="decimal" value={amount} onChange={(e) => changeAmount(e.target.value)} placeholder="0.00" />
           </Field>
         )}
         <Field label={type === 'DIVIDEND' ? 'Tax withheld' : type === 'FEE' ? 'Fee amount' : 'Fee'}>
