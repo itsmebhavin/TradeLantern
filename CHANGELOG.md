@@ -7,6 +7,7 @@ action from you, the second for new features, the third for fixes.
 
 - TradeLantern can be installed as an app, in its own window with an icon in your dock, taskbar or home screen. See Install as an app in Settings. Browsers only allow this over HTTPS.
 - When the server can't be reached, the app shows a page that says so instead of the browser's error.
+- Activities now shows the shares and price of dividends reinvested into less than one share. Before, only reinvestments of more than one share showed them.
 
 ## 1.2.0
 
