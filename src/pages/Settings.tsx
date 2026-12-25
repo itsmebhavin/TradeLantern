@@ -8,6 +8,7 @@ import { AccountOptions, PageHead, useAccountChoices } from '../components/Layou
 import { Field, Notice } from '../components/ui';
 import { CURRENCIES, type UserSettings } from '../../shared/settings';
 import { VERSION } from '../../shared/version';
+import { install, isInstalled, useInstallOffer } from '../lib/install';
 import { COST_BASIS_METHODS } from '../../shared/engine/types';
 
 interface MarketStatus {
@@ -284,6 +285,8 @@ export default function Settings() {
         )}
       </section>
 
+      <InstallApp />
+
       <section className="section">
         <h2>Your data</h2>
         <p className="muted">Export one account or all of them in Ghostfolio’s format, download CSV files, or import more activities.</p>
@@ -316,5 +319,40 @@ export default function Settings() {
 
       <p className="small faint">TradeLantern {VERSION}</p>
     </div>
+  );
+}
+
+const HTTPS_DOCS = 'https://github.com/itsmebhavin/TradeLantern/blob/main/docs/installing.md#installing-it-as-an-app';
+
+function InstallApp() {
+  const offer = useInstallOffer();
+  return (
+    <section className="section">
+      <h2>Install as an app</h2>
+      {isInstalled() ? (
+        <p className="muted">TradeLantern is installed on this device.</p>
+      ) : !window.isSecureContext ? (
+        <Notice>
+          Browsers only install apps from https addresses, and this one is plain http. To install TradeLantern, open it through HTTPS, for example with Tailscale or a reverse proxy.{' '}
+          <a href={HTTPS_DOCS} target="_blank" rel="noreferrer">
+            How to set it up
+          </a>
+        </Notice>
+      ) : offer ? (
+        <>
+          <p className="muted">Open TradeLantern in its own window, with an icon in your dock, taskbar or home screen.</p>
+          <div>
+            <button className="btn" onClick={install}>
+              Install TradeLantern
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="muted">
+          Use your browser’s menu. Edge: <b>Apps</b> &gt; <b>Install TradeLantern</b>. Chrome: <b>Cast, save and share</b> &gt; <b>Install page as app</b>. Safari on a Mac:{' '}
+          <b>File</b> &gt; <b>Add to Dock</b>. iPhone or iPad: <b>Share</b> &gt; <b>Add to Home Screen</b>.
+        </p>
+      )}
+    </section>
   );
 }

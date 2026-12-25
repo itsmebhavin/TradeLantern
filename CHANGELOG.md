@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when an update needs
 action from you, the second for new features, the third for fixes.
 
+## 1.3.0
+
+- TradeLantern can be installed as an app, in its own window with an icon in your dock, taskbar or home screen. See Install as an app in Settings. Browsers only allow this over HTTPS.
+- When the server can't be reached, the app shows a page that says so instead of the browser's error.
+
 ## 1.2.0
 
 - New Default account setting under Settings > Portfolio: the account filter starts on that account each time you open TradeLantern. Choosing another account in the filter now lasts until you close the tab.

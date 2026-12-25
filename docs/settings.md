@@ -45,6 +45,11 @@ each provider's terms suit how you use it.
 **What leaves your server.** These services see your server's address and the symbols you hold or watch. They never see your share
 counts, balances or account names. TradeLantern sends nothing to its developers.
 
+## Install as an app
+
+Installs TradeLantern in its own window. Browsers only allow this over HTTPS: see
+[Installing it as an app](installing.md#installing-it-as-an-app).
+
 ## Backups
 
 See [Backups and passwords](backups.md).
