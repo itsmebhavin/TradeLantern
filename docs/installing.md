@@ -5,6 +5,7 @@
 - [Without Docker](#without-docker)
 - [Updating](#updating)
 - [Reaching it from outside your home](#reaching-it-from-outside-your-home)
+- [Installing it as an app](#installing-it-as-an-app)
 - [Options](#options)
 
 It is made for ordinary PCs and servers (amd64) and 64-bit ARM machines. The container is limited to 256 MB of memory.
@@ -147,6 +148,22 @@ TradeLantern holds private financial data, so don't open its port to the interne
 
 If you already use Authelia, Authentik or oauth2-proxy, `AUTH_PROXY_HEADER` can take the username from them. Set it only
 when nobody can reach the app except through that proxy. Otherwise anyone could pretend to be you.
+
+## Installing it as an app
+
+TradeLantern can run in its own window, with an icon in your dock, taskbar or home screen. Open **Settings** and press
+**Install TradeLantern** under **Install as an app**. Where there is no button, Settings says which menu to use instead.
+
+Browsers only install apps from **https** addresses, or from `localhost` on the same computer. Plain addresses such as
+`http://192.168.1.20:8090` don't qualify, so first make TradeLantern reachable over HTTPS:
+
+- **Tailscale.** Install Tailscale on the server and on your devices, then run `tailscale serve --bg 8090` on the server.
+  TradeLantern is then at `https://<server name>.<your tailnet>.ts.net` from any of your devices, at home or away, with a
+  real certificate.
+- **A reverse proxy with HTTPS**, such as Caddy, Traefik or Nginx Proxy Manager, with a certificate your devices trust.
+
+The installed app is the same TradeLantern, so it needs your server, and it updates when you update the server. It keeps
+no portfolio data on the device. When the server can't be reached, it shows a page that says so.
 
 ## Options
 
