@@ -10,6 +10,9 @@ import type { Account, Activity } from '../lib/types';
 
 const PAGE = 100;
 
+/** A dividend saved without shares is stored as 1 share at the full amount, so that one shows no shares or price. */
+const showsShares = (a: Activity) => a.type === 'BUY' || a.type === 'SELL' || (a.type === 'DIVIDEND' && a.quantity > 0 && a.quantity !== 1);
+
 export default function Activities() {
   const search = new URLSearchParams(useSearch());
   const [account, setAccount] = useState(search.get('account') ?? '');
@@ -156,8 +159,8 @@ export default function Activities() {
                     )}
                     {a.comment && <span className="sub" title={a.comment}>{a.comment}</span>}
                   </td>
-                  <td className="r">{['BUY', 'SELL'].includes(a.type) || (a.type === 'DIVIDEND' && a.quantity > 1) ? qty(a.quantity) : ''}</td>
-                  <td className="r">{['BUY', 'SELL'].includes(a.type) || (a.type === 'DIVIDEND' && a.quantity > 1) ? number(a.unitPrice, 4, 2) : ''}</td>
+                  <td className="r">{showsShares(a) ? qty(a.quantity) : ''}</td>
+                  <td className="r">{showsShares(a) ? number(a.unitPrice, 4, 2) : ''}</td>
                   <td className="r">{a.fee ? number(a.fee, 2, 2) : ''}</td>
                   <td className="r">
                     <b>{money(a.type === 'FEE' ? a.fee + a.value : a.value, a.currency)}</b>
